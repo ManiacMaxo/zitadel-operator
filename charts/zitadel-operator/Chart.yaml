@@ -1,0 +1,18 @@
+apiVersion: v2
+name: zitadel-operator
+description: A Kubernetes operator that declaratively manages Zitadel IAM resources.
+type: application
+# version (chart) and appVersion (image) default to this placeholder for local
+# work; the release workflow overrides both with the git tag (e.g. 1.2.3).
+version: 0.1.0
+appVersion: "0.1.0"
+home: https://github.com/ManiacMaxo/zitadel-operator
+sources:
+  - https://github.com/ManiacMaxo/zitadel-operator
+keywords:
+  - zitadel
+  - iam
+  - operator
+  - oidc
+maintainers:
+  - name: ManiacMaxo

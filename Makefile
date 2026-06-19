@@ -51,6 +51,10 @@ run: manifests generate fmt vet ## Run the controller locally against the curren
 docker-build: ## Build the manager container image.
 	docker build -t $(IMG) .
 
+.PHONY: helm-sync
+helm-sync: manifests ## Copy generated CRDs into the Helm chart.
+	cp config/crd/bases/*.yaml charts/zitadel-operator/crds/
+
 ##@ Deployment
 
 .PHONY: install

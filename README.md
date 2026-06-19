@@ -60,24 +60,39 @@ host rebuilds the client automatically.
 
 ### Prerequisites
 
-- Go 1.26+
 - A Kubernetes cluster and `kubectl`
 - A reachable Zitadel instance and an IAM_OWNER machine-user key (`key.json`)
 
-### Install the CRDs and run locally
-
-```sh
-make install          # apply CRDs to the current cluster
-make run              # run the controller locally against your kubeconfig
-```
-
 ### Deploy to the cluster
 
+The operator ships as a Helm chart published to GHCR — install it with one
+command (no clone, no build):
+
 ```sh
-make docker-build IMG=<registry>/zitadel-operator:tag
-# push the image, then:
-make deploy IMG=<registry>/zitadel-operator:tag
+helm install zitadel-operator \
+  oci://ghcr.io/maniacmaxo/charts/zitadel-operator \
+  --namespace zitadel-operator-system --create-namespace
 ```
+
+Pin a release with `--version <x.y.z>`, and see
+`charts/zitadel-operator/values.yaml` for configurable values (image tag,
+replicas, resources, leader election, …).
+
+> **Upgrading CRDs:** Helm does not upgrade CRDs that already exist in the
+> cluster. When a new release changes the CRDs, re-apply them manually
+> (`helm pull … --untar` then `kubectl apply -f zitadel-operator/crds/`).
+
+<details>
+<summary>Deploy from a source checkout instead</summary>
+
+```sh
+make deploy   # applies config/crd, config/rbac, and config/manager
+```
+
+`make deploy` uses the published `ghcr.io/maniacmaxo/zitadel-operator:latest`
+image; set a specific tag in `config/manager/manager.yaml` to pin a version.
+
+</details>
 
 ### Configure an instance and create resources
 
@@ -117,6 +132,3 @@ make generate    # regenerate DeepCopy methods
 make build       # build the manager binary
 make test        # run the controller tests (fake client; no cluster needed)
 ```
-
-No global tooling is required: `controller-gen` is pinned as a `go tool`
-dependency in `go.mod` and invoked via `go tool controller-gen`.

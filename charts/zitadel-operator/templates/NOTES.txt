@@ -1,0 +1,18 @@
+zitadel-operator {{ .Chart.AppVersion }} is installed in namespace {{ .Release.Namespace }}.
+
+Check that the controller is running:
+
+  kubectl -n {{ .Release.Namespace }} rollout status deployment/{{ include "zitadel-operator.fullname" . }}
+
+The chart installs the operator only. To connect it to a Zitadel instance:
+
+  1. Create a Secret holding the IAM_OWNER service-account key (key.json).
+  2. Apply a ZitadelInstance referencing that Secret, then your Organization/Project/etc.
+
+See the samples under config/samples/ in the source repo.
+
+NOTE: Helm does not upgrade CRDs that already exist in the cluster. When upgrading
+to a release that changes the CRDs, re-apply them manually, e.g.:
+
+  helm pull oci://ghcr.io/maniacmaxo/charts/zitadel-operator --version <version> --untar
+  kubectl apply -f zitadel-operator/crds/

@@ -33,7 +33,7 @@ spec:
         runAsNonRoot: true
       containers:
         - name: manager
-          image: zitadel-operator:latest
+          image: ghcr.io/maniacmaxo/zitadel-operator:latest
           args:
             - --leader-elect
           securityContext:

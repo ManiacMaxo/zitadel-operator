@@ -1,0 +1,57 @@
+# Default values for zitadel-operator.
+# Defaults mirror the static manifests under config/ exactly.
+
+image:
+  repository: ghcr.io/maniacmaxo/zitadel-operator
+  # tag defaults to the chart's appVersion when left empty.
+  tag: ""
+  pullPolicy: IfNotPresent
+
+# Secrets used to pull the image from a private registry, e.g. [{ name: my-secret }].
+imagePullSecrets: []
+
+replicaCount: 1
+
+# Enable leader election (renders --leader-elect). Required if replicaCount > 1.
+leaderElection: true
+
+metrics:
+  # Port for the metrics endpoint; drives the container port and --metrics-bind-address.
+  port: 8080
+
+health:
+  # Port for the health/readiness probes; drives the container port,
+  # --health-probe-bind-address, and the liveness/readiness probes.
+  port: 8081
+
+resources:
+  requests:
+    cpu: 10m
+    memory: 64Mi
+  limits:
+    cpu: 500m
+    memory: 256Mi
+
+# Pod-level security context.
+podSecurityContext:
+  runAsNonRoot: true
+
+# Container-level security context (manager container).
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop:
+      - ALL
+
+serviceAccount:
+  # Create a ServiceAccount for the operator.
+  create: true
+  # Name to use; defaults to the fullname template when empty.
+  name: ""
+  annotations: {}
+
+podAnnotations: {}
+nodeSelector: {}
+tolerations: []
+affinity: {}
