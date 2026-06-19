@@ -1,0 +1,14 @@
+apiVersion: iam.zitadel.io/v1alpha1
+kind: ZitadelInstance
+metadata:
+  # This name ("prod") is the short constant other resources reference via
+  # spec.instanceRef.
+  name: prod
+spec:
+  host: zitadel.example.com
+  port: 443
+  insecure: false
+  keySecretRef:
+    name: zitadel-prod-key
+    namespace: zitadel-system
+    key: key.json

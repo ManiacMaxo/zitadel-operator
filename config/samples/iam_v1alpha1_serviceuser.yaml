@@ -1,0 +1,20 @@
+apiVersion: iam.zitadel.io/v1alpha1
+kind: ServiceUser
+metadata:
+  name: ci-deployer
+  namespace: default
+spec:
+  instanceRef: prod
+  organizationRef: acme
+  userName: ci-deployer
+  name: CI Deployer
+  description: Machine user for CI deployments
+  accessTokenType: JWT
+  # Generate a machine key (key.json) written to the credentials Secret.
+  key:
+    enabled: true
+  # Optionally also generate a personal access token (written under "token").
+  # pat:
+  #   enabled: true
+  credentialsSecretName: ci-deployer-key
+  deletionPolicy: Orphan

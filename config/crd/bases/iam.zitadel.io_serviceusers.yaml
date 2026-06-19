@@ -1,0 +1,236 @@
+---
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations:
+    controller-gen.kubebuilder.io/version: v0.21.0
+  name: serviceusers.iam.zitadel.io
+spec:
+  group: iam.zitadel.io
+  names:
+    kind: ServiceUser
+    listKind: ServiceUserList
+    plural: serviceusers
+    shortNames:
+    - su
+    singular: serviceuser
+  scope: Namespaced
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .spec.userName
+      name: User Name
+      type: string
+    - jsonPath: .status.userId
+      name: User ID
+      type: string
+    - jsonPath: .spec.organizationRef
+      name: Org
+      type: string
+    - jsonPath: .status.conditions[?(@.type=="Ready")].status
+      name: Ready
+      type: string
+    - jsonPath: .metadata.creationTimestamp
+      name: Age
+      type: date
+    name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: ServiceUser is a Zitadel machine user, optionally with a generated
+          key/PAT.
+        properties:
+          apiVersion:
+            description: |-
+              APIVersion defines the versioned schema of this representation of an object.
+              Servers should convert recognized schemas to the latest internal value, and
+              may reject unrecognized values.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
+            type: string
+          kind:
+            description: |-
+              Kind is a string value representing the REST resource this object represents.
+              Servers may infer this from the endpoint the client submits requests to.
+              Cannot be updated.
+              In CamelCase.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
+            type: string
+          metadata:
+            type: object
+          spec:
+            description: ServiceUserSpec describes a Zitadel machine (service) user.
+            properties:
+              accessTokenType:
+                default: Bearer
+                description: AccessTokenType is the issued token format. Defaults
+                  to Bearer.
+                enum:
+                - Bearer
+                - JWT
+                type: string
+              credentialsSecretName:
+                description: |-
+                  CredentialsSecretName is the Secret the operator creates to hold the
+                  generated key/token. Defaults to "<name>-credentials".
+                type: string
+              deletionPolicy:
+                default: Orphan
+                description: |-
+                  DeletionPolicy controls whether deleting this CR also deletes the
+                  underlying Zitadel resource. Defaults to Orphan.
+                enum:
+                - Orphan
+                - Delete
+                type: string
+              description:
+                type: string
+              instanceRef:
+                description: |-
+                  InstanceRef is the metadata.name of the ZitadelInstance this resource
+                  belongs to.
+                minLength: 1
+                type: string
+              key:
+                description: Key requests a machine key (key.json) be generated for
+                  this user.
+                properties:
+                  enabled:
+                    description: |-
+                      Enabled requests generation of a machine key written to the credentials
+                      Secret under "key.json".
+                    type: boolean
+                  expirationDate:
+                    description: |-
+                      ExpirationDate optionally bounds the key's validity (RFC3339). If unset,
+                      the key does not expire.
+                    format: date-time
+                    type: string
+                required:
+                - enabled
+                type: object
+              name:
+                description: Name is the display name.
+                minLength: 1
+                type: string
+              organizationRef:
+                description: |-
+                  OrganizationRef is the metadata.name of the Organization (in the same
+                  namespace) the user belongs to.
+                minLength: 1
+                type: string
+              pat:
+                description: PAT requests a personal access token be generated for
+                  this user.
+                properties:
+                  enabled:
+                    description: |-
+                      Enabled requests generation of a PAT written to the credentials Secret
+                      under "token".
+                    type: boolean
+                  expirationDate:
+                    description: ExpirationDate optionally bounds the token's validity
+                      (RFC3339).
+                    format: date-time
+                    type: string
+                required:
+                - enabled
+                type: object
+              userName:
+                description: UserName is the unique login name of the machine user.
+                minLength: 1
+                type: string
+            required:
+            - instanceRef
+            - name
+            - organizationRef
+            - userName
+            type: object
+          status:
+            description: ServiceUserStatus reports the reconciled state of the service
+              user.
+            properties:
+              conditions:
+                description: Conditions represent the latest observations of the resource's
+                  state.
+                items:
+                  description: Condition contains details for one aspect of the current
+                    state of this API Resource.
+                  properties:
+                    lastTransitionTime:
+                      description: |-
+                        lastTransitionTime is the last time the condition transitioned from one status to another.
+                        This should be when the underlying condition changed.  If that is not known, then using the time when the API field changed is acceptable.
+                      format: date-time
+                      type: string
+                    message:
+                      description: |-
+                        message is a human readable message indicating details about the transition.
+                        This may be an empty string.
+                      maxLength: 32768
+                      type: string
+                    observedGeneration:
+                      description: |-
+                        observedGeneration represents the .metadata.generation that the condition was set based upon.
+                        For instance, if .metadata.generation is currently 12, but the .status.conditions[x].observedGeneration is 9, the condition is out of date
+                        with respect to the current state of the instance.
+                      format: int64
+                      minimum: 0
+                      type: integer
+                    reason:
+                      description: |-
+                        reason contains a programmatic identifier indicating the reason for the condition's last transition.
+                        Producers of specific condition types may define expected values and meanings for this field,
+                        and whether the values are considered a guaranteed API.
+                        The value should be a CamelCase string.
+                        This field may not be empty.
+                      maxLength: 1024
+                      minLength: 1
+                      pattern: ^[A-Za-z]([A-Za-z0-9_,:]*[A-Za-z0-9_])?$
+                      type: string
+                    status:
+                      description: status of the condition, one of True, False, Unknown.
+                      enum:
+                      - "True"
+                      - "False"
+                      - Unknown
+                      type: string
+                    type:
+                      description: type of condition in CamelCase or in foo.example.com/CamelCase.
+                      maxLength: 316
+                      pattern: ^([a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*/)?(([A-Za-z0-9][-A-Za-z0-9_.]*)?[A-Za-z0-9])$
+                      type: string
+                  required:
+                  - lastTransitionTime
+                  - message
+                  - reason
+                  - status
+                  - type
+                  type: object
+                type: array
+                x-kubernetes-list-map-keys:
+                - type
+                x-kubernetes-list-type: map
+              credentialsSecretName:
+                description: CredentialsSecretName is the Secret holding the generated
+                  credentials.
+                type: string
+              keyId:
+                description: KeyID is the ID of the generated machine key, if any.
+                type: string
+              observedGeneration:
+                description: ObservedGeneration is the .metadata.generation last reconciled.
+                format: int64
+                type: integer
+              orgId:
+                description: OrgID is the resolved Zitadel organization ID.
+                type: string
+              tokenId:
+                description: TokenID is the ID of the generated PAT, if any.
+                type: string
+              userId:
+                description: UserID is the Zitadel user ID.
+                type: string
+            type: object
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}

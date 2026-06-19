@@ -1,0 +1,13 @@
+apiVersion: iam.zitadel.io/v1alpha1
+kind: Project
+metadata:
+  name: web-platform
+  namespace: default
+spec:
+  instanceRef: prod
+  organizationRef: acme
+  name: Web Platform
+  roleAssertion: true
+  roleCheck: false
+  hasProjectCheck: false
+  deletionPolicy: Orphan

@@ -1,0 +1,41 @@
+apiVersion: iam.zitadel.io/v1alpha1
+kind: Application
+metadata:
+  name: web-frontend
+  namespace: default
+spec:
+  instanceRef: prod
+  projectRef: web-platform
+  name: Web Frontend
+  type: OIDC
+  oidc:
+    redirectUris:
+      - https://app.acme.example.com/callback
+    postLogoutRedirectUris:
+      - https://app.acme.example.com/
+    responseTypes:
+      - CODE
+    grantTypes:
+      - AUTHORIZATION_CODE
+      - REFRESH_TOKEN
+    appType: WEB
+    authMethodType: BASIC
+    devMode: false
+  # The generated clientId/clientSecret are written to this Secret (defaults to
+  # "<name>-credentials" if omitted).
+  credentialsSecretName: web-frontend-oidc
+  deletionPolicy: Orphan
+---
+apiVersion: iam.zitadel.io/v1alpha1
+kind: Application
+metadata:
+  name: backend-api
+  namespace: default
+spec:
+  instanceRef: prod
+  projectRef: web-platform
+  name: Backend API
+  type: API
+  api:
+    authMethodType: PRIVATE_KEY_JWT
+  deletionPolicy: Orphan

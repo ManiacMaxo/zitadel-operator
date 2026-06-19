@@ -1,0 +1,56 @@
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: manager-role
+rules:
+- apiGroups:
+  - ""
+  resources:
+  - secrets
+  verbs:
+  - create
+  - delete
+  - get
+  - list
+  - patch
+  - update
+  - watch
+- apiGroups:
+  - iam.zitadel.io
+  resources:
+  - applications
+  - organizations
+  - projects
+  - serviceusers
+  - zitadelinstances
+  verbs:
+  - create
+  - delete
+  - get
+  - list
+  - patch
+  - update
+  - watch
+- apiGroups:
+  - iam.zitadel.io
+  resources:
+  - applications/finalizers
+  - organizations/finalizers
+  - projects/finalizers
+  - serviceusers/finalizers
+  - zitadelinstances/finalizers
+  verbs:
+  - update
+- apiGroups:
+  - iam.zitadel.io
+  resources:
+  - applications/status
+  - organizations/status
+  - projects/status
+  - serviceusers/status
+  - zitadelinstances/status
+  verbs:
+  - get
+  - patch
+  - update

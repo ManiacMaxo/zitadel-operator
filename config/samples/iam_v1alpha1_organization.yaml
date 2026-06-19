@@ -1,0 +1,17 @@
+apiVersion: iam.zitadel.io/v1alpha1
+kind: Organization
+metadata:
+  name: acme
+  namespace: default
+spec:
+  instanceRef: prod
+  displayName: Acme Corp
+  # Optional custom domains. The operator adds them and surfaces the DNS/HTTP
+  # validation challenge under status.domains; publish the record, then the
+  # operator verifies and (if listed as primaryDomain) sets it primary.
+  domains:
+    - acme.example.com
+  primaryDomain: acme.example.com
+  # Orphan (default) leaves the Zitadel org if this CR is deleted. Use Delete
+  # to also remove the org.
+  deletionPolicy: Orphan
